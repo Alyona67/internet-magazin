@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import productRoutes from './routes/productRoutes.js';
 
 dotenv.config();
 
@@ -11,13 +12,11 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'ok',
-        message: 'Сервер TechStore успешно работает!',
-        timestamp: new Date().toISOString()
-    });
+    res.json({ status: 'ok', message: 'Сервер TechStore успешно работает!' });
 });
 
+app.use('/api/products', productRoutes); 
+
 app.listen(PORT, () => {
-    console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
+    console.log(`Сервер запущен на http://localhost:${PORT}`);
 });
