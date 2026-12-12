@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import productRoutes from './routes/productRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import cartRoutes from './routes/cartRoutes.js';
 
 dotenv.config();
 
@@ -19,6 +20,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/products', productRoutes); 
 
 app.use('/api/auth', authRoutes);
+
+app.use('/api/cart', cartRoutes);
 
 app.listen(PORT, () => {
     console.log(`Сервер запущен на http://localhost:${PORT}`);
