@@ -20,10 +20,15 @@ export const getProducts = async (req, res) => {
 
         console.log('Данных нет в кэше, идем в БД');
         const skip = (parseInt(page) - 1) * parseInt(limit);
+                const category = req.query.category;
         const where = {
             price: { gte: parseFloat(min_price), lte: parseFloat(max_price) },
             rating: { gte: parseFloat(min_rating) },
         };
+
+        if (category) {
+            where.category = { slug: category };
+        }
 
         if (search) {
             where.OR = [
@@ -85,5 +90,41 @@ export const clearProductsCache = async (req, res) => {
         res.json({ message: 'Кэш каталога успешно очищен' });
     } catch (error) {
         res.status(500).json({ error: 'Ошибка при очистке кэша' });
+    }
+};
+
+export const getProductById = async (req, res) => {
+    try {
+        const productId = parseInt(req.params.id);
+        
+        const item = await prisma.product.findUnique({
+            where: { id: productId },
+            include: { category: true }
+        });
+
+        if (!item) {
+            return res.status(404).json({ error: 'Товар не найден' });
+        }
+
+        const formattedItem = {
+            id: item.id,
+            title: item.title,
+            description: item.description,
+            price: item.price,
+            oldPrice: item.oldPrice,
+            rating: item.rating,
+            reviews: `Based on ${item.reviewsCount} reviews`,
+            images: JSON.parse(item.images),
+            image: JSON.parse(item.images)[0],
+            categories: item.category.slug,
+            keyHighlights: JSON.parse(item.keyHighlights),
+            specifications: JSON.parse(item.specifications),
+            stockQuantity: item.stockQuantity
+        };
+
+        res.json(formattedItem);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Ошибка при получении товара' });
     }
 };
