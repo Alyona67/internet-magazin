@@ -20,5 +20,20 @@ services:
     ports:
       - "11211:11211"
 
+  app:
+    build: .
+    container_name: techstore_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DATABASE_URL=mysql://root:rootpassword@db:3306/techstore?allowPublicKeyRetrieval=true
+      - JWT_SECRET=my_super_secret_key_12345
+      - MEMCACHED_SERVERS=memcached:11211
+    depends_on:
+      - db
+      - memcached
+
 volumes:
   mysql_data:

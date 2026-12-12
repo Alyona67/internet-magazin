@@ -1,6 +1,6 @@
 import Memcached from 'memcached';
 
-const memcached = new Memcached('127.0.0.1:11211');
+const memcached = new Memcached(process.env.MEMCACHED_SERVERS || '127.0.0.1:11211');
 
 export const getCache = (key) => {
     return new Promise((resolve, reject) => {

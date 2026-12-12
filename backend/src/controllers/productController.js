@@ -18,7 +18,6 @@ export const getProducts = async (req, res) => {
             return res.json(cachedData); 
         }
 
-        // 3. Если данных нет — идем в базу данных
         console.log('Данных нет в кэше, идем в БД');
         const skip = (parseInt(page) - 1) * parseInt(limit);
         const where = {
@@ -33,16 +32,16 @@ export const getProducts = async (req, res) => {
             ];
         }
 
-        const [totalItems, items] = await prisma.$transaction([
-            prisma.product.count({ where }),
-            prisma.product.findMany({
-                where,
-                skip: skip,
-                take: parseInt(limit),
-                orderBy: { [sort_by]: order },
-                include: { category: true },
-            }),
-        ]);
+
+        const totalItems = await prisma.product.count({ where });
+        
+        const items = await prisma.product.findMany({
+            where,
+            skip: skip,
+            take: parseInt(limit),
+            orderBy: { [sort_by]: order },
+            include: { category: true },
+        });
 
         const formattedItems = items.map(item => ({
             id: item.id,

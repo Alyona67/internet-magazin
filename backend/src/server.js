@@ -5,7 +5,7 @@ import productRoutes from './routes/productRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
 
-dotenv.config();
+dotenv.config({ override: false });
 
 const app = express();
 const PORT = process.env.PORT || 3000;
