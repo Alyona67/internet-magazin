@@ -13,5 +13,12 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
 
+  memcached:
+    image: memcached:1.6-alpine
+    container_name: techstore_memcached
+    restart: always
+    ports:
+      - "11211:11211"
+
 volumes:
   mysql_data:
