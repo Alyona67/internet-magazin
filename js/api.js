@@ -75,4 +75,32 @@ function updateAuthLink() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', updateAuthLink);
+async function updateGlobalCartCount() {
+    const cartCountElement = document.getElementById('cart-count');
+    if (!cartCountElement) return;
+
+    if (!localStorage.getItem('token')) {
+        cartCountElement.classList.remove('active');
+        return;
+    }
+
+    try {
+        const cart = await window.API.getCart();
+        const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+        
+        if (totalItems > 0) {
+            cartCountElement.textContent = totalItems > 99 ? '99+' : totalItems;
+            cartCountElement.classList.add('active');
+        } else {
+            cartCountElement.classList.remove('active');
+        }
+    } catch (error) {
+        console.error("Ошибка обновления счетчика:", error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateGlobalCartCount();
+    updateAuthLink();
+});
+
