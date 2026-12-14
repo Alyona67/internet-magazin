@@ -27,6 +27,8 @@ model Product {
   keyHighlights  String   @db.Text @map("key_highlights")
   specifications String   @db.Text
   createdAt      DateTime @default(now()) @map("created_at")
+
+  deletedAt      DateTime? @map("deleted_at")
   
   categoryId     Int      @map("category_id")
   category       Category @relation(fields: [categoryId], references: [id])

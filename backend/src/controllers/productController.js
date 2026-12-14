@@ -20,10 +20,11 @@ export const getProducts = async (req, res) => {
 
         console.log('Данных нет в кэше, идем в БД');
         const skip = (parseInt(page) - 1) * parseInt(limit);
-                const category = req.query.category;
+        const category = req.query.category;
         const onSale = req.query.on_sale;
         
         const where = {
+            deletedAt: null,
             price: { gte: parseFloat(min_price), lte: parseFloat(max_price) },
             rating: { gte: parseFloat(min_rating) },
         };
@@ -104,7 +105,7 @@ export const getProductById = async (req, res) => {
         const productId = parseInt(req.params.id);
         
         const item = await prisma.product.findUnique({
-            where: { id: productId },
+            where: { id: productId, deletedAt: null },
             include: { category: true }
         });
 
@@ -132,5 +133,84 @@ export const getProductById = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Ошибка при получении товара' });
+    }
+};
+
+export const createProduct = async (req, res) => {
+    try {
+        const { title, description, price, oldPrice, rating, reviewsCount, images, stockQuantity, keyHighlights, specifications, categoryId } = req.body;
+
+        const product = await prisma.product.create({
+            data: {
+                title,
+                description,
+                price,
+                oldPrice: oldPrice || null,
+                rating: rating || 0,
+                reviewsCount: reviewsCount || 0,
+                images: JSON.stringify(images || []),
+                stockQuantity: stockQuantity || 0,
+                keyHighlights: JSON.stringify(keyHighlights || {}),
+                specifications: JSON.stringify(specifications || {}),
+                categoryId,
+            },
+        });
+
+        await flushCache();
+
+        res.status(201).json({ message: 'Товар создан', product });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Ошибка при создании товара' });
+    }
+};
+
+export const updateProduct = async (req, res) => {
+    try {
+        const productId = parseInt(req.params.id);
+        const data = req.body;
+
+        const updateData = {};
+        if (data.title !== undefined) updateData.title = data.title;
+        if (data.description !== undefined) updateData.description = data.description;
+        if (data.price !== undefined) updateData.price = data.price;
+        if (data.oldPrice !== undefined) updateData.oldPrice = data.oldPrice;
+        if (data.rating !== undefined) updateData.rating = data.rating;
+        if (data.reviewsCount !== undefined) updateData.reviewsCount = data.reviewsCount;
+        if (data.stockQuantity !== undefined) updateData.stockQuantity = data.stockQuantity;
+        if (data.categoryId !== undefined) updateData.categoryId = data.categoryId;
+        if (data.images !== undefined) updateData.images = JSON.stringify(data.images);
+        if (data.keyHighlights !== undefined) updateData.keyHighlights = JSON.stringify(data.keyHighlights);
+        if (data.specifications !== undefined) updateData.specifications = JSON.stringify(data.specifications);
+
+        const product = await prisma.product.update({
+            where: { id: productId },
+            data: updateData,
+        });
+
+        await flushCache();
+
+        res.json({ message: 'Товар обновлен', product });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Ошибка при обновлении товара' });
+    }
+};
+
+export const deleteProduct = async (req, res) => {
+    try {
+        const productId = parseInt(req.params.id);
+
+        await prisma.product.update({
+            where: { id: productId },
+            data: { deletedAt: new Date() },
+        });
+
+        await flushCache();
+
+        res.json({ message: 'Товар удален' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Ошибка при удалении товара' });
     }
 };
