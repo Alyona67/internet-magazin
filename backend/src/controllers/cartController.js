@@ -11,7 +11,11 @@ export const getCart = async (req, res) => {
         const userId = req.user.id;
         let cart = await prisma.cartItem.findMany({
             where: { userId },
-            include: { product: true }, 
+            include: { 
+                product: {
+                    include: { category: true } 
+                }
+            },
         });
 
         let total = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
@@ -60,7 +64,6 @@ export const updateQuantity = async (req, res) => {
         const cartItemId = parseInt(req.params.id);
         const { quantity } = req.body;
 
-        // Проверяем, что этот элемент принадлежит текущему пользователю
         const cartItem = await prisma.cartItem.findUnique({ where: { id: cartItemId } });
         if (!cartItem || cartItem.userId !== userId) {
             return res.status(403).json({ error: 'Нет доступа к этому элементу корзины' });

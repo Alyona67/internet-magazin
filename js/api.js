@@ -49,7 +49,8 @@ window.API = {
     applyPromo: (code) => request('/cart/apply-promo', {
         method: 'POST',
         body: JSON.stringify({ code })
-    })
+    }),
+    request: request 
     
 };
 
