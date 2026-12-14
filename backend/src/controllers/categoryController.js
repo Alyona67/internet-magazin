@@ -17,6 +17,7 @@ export const getCategories = async (req, res) => {
         });
 
         const formattedCategories = categories.map(cat => ({
+            id: cat.id, 
             slug: cat.slug,
             name: cat.name,
             image: cat.image,

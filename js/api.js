@@ -56,22 +56,33 @@ window.API = {
 
 function updateAuthLink() {
     const loginLink = document.getElementById('login-link');
-    if (!loginLink) return;
+    const adminLink = document.getElementById('admin-link');
+    
+    if (loginLink) {
+        const token = localStorage.getItem('token');
+        if (token) {
+            loginLink.textContent = 'Выйти';
+            loginLink.href = '#';
+            loginLink.onclick = (e) => {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'main.html';
+            };
+        } else {
+            loginLink.textContent = 'Войти';
+            loginLink.href = 'login.html';
+            loginLink.onclick = null;
+        }
+    }
 
-    const token = localStorage.getItem('token');
-    if (token) {
-        loginLink.textContent = 'Выйти';
-        loginLink.href = '#';
-        loginLink.onclick = (e) => {
-            e.preventDefault();
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = 'main.html';
-        };
-    } else {
-        loginLink.textContent = 'Войти';
-        loginLink.href = 'login.html';
-        loginLink.onclick = null;
+    if (adminLink) {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (user.role === 'admin') {
+            adminLink.style.display = 'inline';
+        } else {
+            adminLink.style.display = 'none';
+        }
     }
 }
 
@@ -99,8 +110,22 @@ async function updateGlobalCartCount() {
     }
 }
 
+// Скрываем ссылку Admin для обычных пользователей
+function updateAdminLink() {
+    const adminLink = document.querySelector('a[href="admin.html"]');
+    if (!adminLink) return;
+
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (user.role !== 'admin') {
+        adminLink.style.display = 'none';
+    } else {
+        adminLink.style.display = 'inline';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     updateGlobalCartCount();
     updateAuthLink();
+    updateAdminLink();
 });
 

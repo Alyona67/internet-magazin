@@ -2429,6 +2429,89 @@ header {
     color: #2445ff;
 }
 
+/* Стили для админки */
+.admin-products-list {
+    margin-top: 20px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 0.9rem;
+}
+
+.admin-table th {
+    background-color: #f9f9f9;
+    font-weight: 600;
+    color: #101010;
+}
+
+.admin-btn-edit,
+.admin-btn-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 5px;
+    transition: transform 0.1s;
+}
+
+.admin-btn-edit:hover,
+.admin-btn-delete:hover {
+    transform: scale(1.2);
+}
+
+.admin-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-modal-content {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    width: 500px;
+    max-width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.admin-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #535353;
+}
+
+.admin-modal-content h2 {
+    margin-bottom: 20px;
+    font-family: 'Noto Sans', sans-serif;
+    color: #101010;
+}
+
 @media (max-width: 1200px) {
     .container {
         padding-left: 60px;
