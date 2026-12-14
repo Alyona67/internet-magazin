@@ -1,7 +1,14 @@
 const urlParams = new URLSearchParams(window.location.search);
 const productID = parseInt(urlParams.get("id"));
+const productDescription = document.getElementById("card-description");
 
-const product = products.find(p => p.id === productID);
+const categoryDisplayNames = {
+    'AUDIO': 'Audio',
+    'PHOTOGRAPHY': 'Photography',
+    'COMPUTERS': 'Computers',
+    'WEARABLES': 'Wearables',
+    'TABLETS': 'Tablets'
+};
 
 function starRating(rating) {
     const percent = (rating / 5) * 100;
@@ -13,21 +20,9 @@ function starRating(rating) {
     `;
 }
 
-const categoryDisplayNames = {
-    'AUDIO': 'Audio',
-    'PHOTOGRAPHY': 'Photography',
-    'COMPUTERS': 'Computers',
-    'WEARABLES': 'Wearables',
-    'TABLETS': 'Tablets'
-};
-
 function formatKeyName(key) {
     const abbreviations = ['ISO', 'RAM', 'GPS'];
-    
-    if (abbreviations.includes(key)) {
-        return key;  
-    }
-    
+    if (abbreviations.includes(key)) return key;  
     for (let abbr of abbreviations) {
         if (key.startsWith(abbr)) {
             const rest = key.slice(abbr.length);
@@ -35,12 +30,10 @@ function formatKeyName(key) {
             return `${abbr} ${formattedRest.charAt(0).toUpperCase() + formattedRest.slice(1)}`;
         }
     }
-    
     let formatted = key.replace(/([A-Z])/g, ' $1');
     formatted = formatted.charAt(0).toUpperCase() + formatted.slice(1);
     return formatted.trim();
 }
-
 
 function renderKeyHighlights(highlights) {  
     return `
@@ -61,16 +54,9 @@ function listspecification(element) {
     const parent = element.parentElement;
     const content = parent.querySelector('.specification-content');
     const arrow = element.querySelector('.arrow');
-    
     content.classList.toggle('active');
     arrow.classList.toggle('active');
 }
-
-const similarProduct = document.querySelector('.product-one-categorie')
-
-
-const productDescription = document.getElementById("card-description");
-
 
 function updateQuantity(change) {
     const quantityInput = document.getElementById('quantity-number');
@@ -82,73 +68,59 @@ function updateQuantity(change) {
     }
 }
 
-function addToCart() {
+async function addToCart() {
     const quantity = parseInt(document.getElementById('quantity-number').value);
-    
-    let cart = JSON.parse(localStorage.getItem('cart')) || [];
-    
-    const existingItem = cart.find(item => item.id === product.id);
-    
-    if (existingItem) {
-        existingItem.quantity += quantity;
-    } else {
-        cart.push({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            image: product.image,
-            quantity: quantity
-        });
-    }
-    
-    localStorage.setItem('cart', JSON.stringify(cart));
-    
-    showAddToCartAnimation();
-    
-    updateCartCount();
-}
 
-function showAddToCartAnimation() {
-    const button = document.querySelector('.button-add-cart');
-    if (button) {
-        button.classList.add('added');
-        setTimeout(() => {
-            button.classList.remove('added');
-        }, 500);
+    if (!localStorage.getItem('token')) {
+        alert('Чтобы добавить товар в корзину, пожалуйста, войдите в аккаунт.');
+        return;
     }
-}
 
-function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const cartCountElement = document.getElementById('cart-count');
-    
-    if (cartCountElement) {
-        if (totalItems > 0) {
-            
-            const displayText = totalItems > 99 ? '99+' : totalItems;
-            cartCountElement.textContent = displayText;
-            cartCountElement.classList.add('active');
-            cartCountElement.classList.add('bump');
+    try {
+        await window.API.addToCart(productID, quantity);
+        
+        const button = document.querySelector('.button-add-cart');
+        if (button) {
+            const originalText = button.innerHTML;
+            button.innerHTML = '✓ Добавлено!';
+            button.style.backgroundColor = '#0eb30e';
             setTimeout(() => {
-                cartCountElement.classList.remove('bump');
-            }, 200);
+                button.innerHTML = originalText;
+                button.style.backgroundColor = '';
+            }, 2000);
+        }
+        updateCartCount();
+    } catch (error) {
+        alert('Ошибка: ' + error.message);
+    }
+}
+
+async function updateCartCount() {
+    const cartCountElement = document.getElementById('cart-count');
+    if (!cartCountElement) return;
+
+    if (!localStorage.getItem('token')) {
+        cartCountElement.classList.remove('active');
+        return;
+    }
+
+    try {
+        const cart = await window.API.getCart();
+        const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+        
+        if (totalItems > 0) {
+            cartCountElement.textContent = totalItems > 99 ? '99+' : totalItems;
+            cartCountElement.classList.add('active');
         } else {
             cartCountElement.classList.remove('active');
         }
+    } catch (error) {
+        console.error("Ошибка при загрузке корзины:", error);
     }
 }
 
-window.updateQuantity = updateQuantity;
-window.addToCart = addToCart;
-window.updateCartCount = updateCartCount;
-
-if (product) {
+function renderProductPage(product, similarProducts) {
     const stars = starRating(product.rating);
-
-    const similar = products.filter(p =>
-        p.categories === product.categories && p.id != product.id
-    );
 
     productDescription.innerHTML = `
         <div class = "product-card">
@@ -157,7 +129,7 @@ if (product) {
                 <div class = "vector-one"><p>❯</p></div>
                 <div class = "categorie-top">${categoryDisplayNames[product.categories] || product.categories}</div>
                 <div class = "vector-two"><p>❯</p></div>
-                <div class = "name-top">${product.name}</div>
+                <div class = "name-top">${product.title}</div>
             </div>
 
             <div class = "bottom-descriptions">
@@ -165,20 +137,18 @@ if (product) {
                     <div class = "gallery-img-big">
                         <button class = "gallery-last" onclick= "changeImage(-1)">❮</button>
                         <div class = "product-img-big">
-                            <img src = "${product.image}" alt = "Big Photo" class = "product-img-biggest" id = "mainImage">
+                            <img src = "${product.images[0]}" alt = "Big Photo" class = "product-img-biggest" id = "mainImage">
                         </div>
                         <button class = "gallery-next" onclick = "changeImage(1)">❯</button>
                     </div>
 
                     <div class = "product-img-little" id = "littleimg">
-                        <img src = "${product.image}" class = "littleimg" data-index = "0">
-                        <img src = "${product.image}" class = "littleimg" data-index = "1">
-                        <img src = "${product.image}" class = "littleimg" data-index = "2">
+                        ${product.images.map((img, i) => `<img src = "${img}" class = "littleimg" data-index = "${i}">`).join('')}
                     </div>
                 </div>
 
                 <div class = "product-text-description">
-                    <h1>${product.name}</h1>
+                    <h1>${product.title}</h1>
 
                     <div class = "product-stars-rating">
                         <div class = "product-stars">${stars}</div>
@@ -192,7 +162,7 @@ if (product) {
                         <p>Free shipping</p>
                     </div>
 
-                    ${renderKeyHighlights(product.KeyHighlights)}
+                    ${renderKeyHighlights(product.keyHighlights)}
 
                     <div class = "product-description">
                         <h1>Description</h1>
@@ -234,21 +204,21 @@ if (product) {
             </div>
         </div>
 
-        ${similar.length > 0 ? `
+        ${similarProducts.length > 0 ? `
             <div class = "product-one-categorie">
                 <div class = "similar-name-top">
                     <h3>Related Products</h3>
                 </div>
                 <div class = "similar-one-card">
-                    ${similar.slice(0, 5).map(item => `
+                    ${similarProducts.slice(0, 5).map(item => `
                         <div class= "similar-card">
                             <a href ="card.html?id=${item.id}" class = "similar-card-link">
                                 <div class = "similar-card-product">
                                     <div class = "similar-img">
-                                        <img src = "${item.image}" alt = "${item.name}" class = "similar-image">
+                                        <img src = "${item.image}" alt = "${item.title}" class = "similar-image">
                                     </div>
 
-                                    <h4>${item.name}</h4>
+                                    <h4>${item.title}</h4>
 
                                     <div class = "similar-stars-rating">
                                         <div class = "similar-stars">${starRating(item.rating)}</div>
@@ -268,50 +238,52 @@ if (product) {
         ` : ''}
     `;
 
-    const littleimg = [
-        product.image,          
-        product.image, 
-        product.image  
-    ];
-
     let currentIndex = 0;       
-
     const mainImage = document.getElementById('mainImage');
     const littleimgElements = document.querySelectorAll('.littleimg');
 
     function updateGallery() {
-        mainImage.src = littleimg[currentIndex];
-        
+        mainImage.src = product.images[currentIndex];
         littleimgElements.forEach((thumb, index) => {
-            if (index === currentIndex) {
-                thumb.classList.add('active');
-            } else {
-                thumb.classList.remove('active');
-            }
+            if (index === currentIndex) thumb.classList.add('active');
+            else thumb.classList.remove('active');
         });
     }
 
-    function changeImage(direction) {
-        currentIndex = (currentIndex + direction + littleimg.length) % littleimg.length;
-        updateGallery();
-    }
-
-    window.changeImage = changeImage;
-
-    function setActiveImage(index) {
-        currentIndex = index;
+    window.changeImage = function(direction) {
+        currentIndex = (currentIndex + direction + product.images.length) % product.images.length;
         updateGallery();
     }
 
     littleimgElements.forEach((thumb, index) => {
-        thumb.addEventListener('click', () => setActiveImage(index));
+        thumb.addEventListener('click', () => {
+            currentIndex = index;
+            updateGallery();
+        });
     });
 
     updateGallery();
 }
 
+async function loadPage() {
+    try {
+        const product = await window.API.getProducts('/' + productID);
+        
+        const related = await window.API.getProducts(`?category=${product.categories}`);
+        const similarProducts = related.items.filter(p => p.id !== productID);
 
-updateCartCount();
+        renderProductPage(product, similarProducts);
+        
+        updateCartCount();
 
+    } catch (error) {
+        console.error(error);
+        productDescription.innerHTML = '<h2 style="text-align:center; padding: 50px;">Товар не найден</h2>';
+    }
+}
 
+window.updateQuantity = updateQuantity;
+window.addToCart = addToCart;
+window.listspecification = listspecification;
 
+document.addEventListener("DOMContentLoaded", loadPage);

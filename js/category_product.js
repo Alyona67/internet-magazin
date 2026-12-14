@@ -1,3 +1,6 @@
+const urlParams = new URLSearchParams(window.location.search);
+const category = urlParams.get('category');
+
 const categoryDisplayNames = {
     'AUDIO': 'Audio',
     'COMPUTERS': 'Computers',
@@ -5,9 +8,6 @@ const categoryDisplayNames = {
     'PHOTOGRAPHY': 'Photography',
     'TABLETS': 'Tablets'
 };
-
-const urlParams = new URLSearchParams(window.location.search);
-const category = urlParams.get('category');
 
 function starRating(rating) {
     const percent = (rating / 5) * 100;
@@ -19,83 +19,93 @@ function starRating(rating) {
     `;
 }
 
-function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+async function updateCartCount() {
     const cartCountElement = document.getElementById('cart-count');
-    
-    if (cartCountElement) {
+    if (!cartCountElement) return;
+    if (!localStorage.getItem('token')) {
+        cartCountElement.classList.remove('active');
+        return;
+    }
+    try {
+        const cart = await window.API.getCart();
+        const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
         if (totalItems > 0) {
-            
-            const displayText = totalItems > 99 ? '99+' : totalItems;
-            cartCountElement.textContent = displayText;
+            cartCountElement.textContent = totalItems > 99 ? '99+' : totalItems;
             cartCountElement.classList.add('active');
-            cartCountElement.classList.add('bump');
-            setTimeout(() => {
-                cartCountElement.classList.remove('bump');
-            }, 200);
         } else {
             cartCountElement.classList.remove('active');
         }
+    } catch (error) {
+        console.error("Ошибка загрузки корзины:", error);
     }
 }
 
-
-function displayCategoryProducts() {
+async function displayCategoryProducts() {
     const container = document.getElementById('common-category');
+    if (!container) return;
 
     if (!category) {
         window.location.href = 'categories.html';
         return;
     }
 
-    const categoryProducts = products.filter(p => p.categories === category);
     const displayName = categoryDisplayNames[category] || category;
 
-    let html = '';
-
-    html += `
-        <div class = "category-name-top">
-            <h3>Category: ${displayName}</h3>
-            <p>Here you can find the products of your chosen category</p>
-        </div>
-    `;
-    
-    if (categoryProducts.length > 0) {
-        html += `<div class = "similar-one-card">`;
+    try {
+        container.innerHTML = '<p style="text-align:center; padding: 20px;">Загрузка товаров...</p>';
         
-        categoryProducts.forEach(product => {
-            html += `
-                <div class = "similar-card">
-                    <a href = "card.html?id=${product.id}" class="similar-card-link">
-                        <div class = "similar-card-product">
-                            <div class = "similar-img">
-                                <img src = "${product.image}" alt = "${product.name}" class = "similar-image">
-                            </div>
+        const response = await window.API.getProducts(`?category=${category}`);
+        const categoryProducts = response.items;
 
-                            <h4>${product.name}</h4>
-
-                            <div class = "similar-stars-rating">
-                                <div class = "similar-stars">${starRating(product.rating)}</div>
-                                <div class = "similar-rating">(${product.rating})</div>
-                            </div>
-
-                            <div class = "similar-price-categories">
-                                <div class = "similar-price">$${product.price}</div>
-                                <div class = "similar-categories">${product.categories}</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            `;
-        });
+        let html = `
+            <div class = "category-name-top">
+                <h3>Category: ${displayName}</h3>
+                <p>Here you can find the products of your chosen category</p>
+            </div>
+        `;
         
-        html += `</div>`; 
-    } 
+        if (categoryProducts.length > 0) {
+            html += `<div class = "similar-one-card">`;
+            
+            categoryProducts.forEach(product => {
+                html += `
+                    <div class = "similar-card">
+                        <a href = "card.html?id=${product.id}" class="similar-card-link">
+                            <div class = "similar-card-product">
+                                <div class = "similar-img">
+                                    <img src = "${product.image}" alt = "${product.title}" class = "similar-image">
+                                </div>
 
-    container.innerHTML = html;
+                                <h4>${product.title}</h4>
+
+                                <div class = "similar-stars-rating">
+                                    <div class = "similar-stars">${starRating(product.rating)}</div>
+                                    <div class = "similar-rating">(${product.rating})</div>
+                                </div>
+
+                                <div class = "similar-price-categories">
+                                    <div class = "similar-price">$${product.price}</div>
+                                    <div class = "similar-categories">${product.categories}</div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`; 
+        } else {
+            html += `<p style="text-align:center; padding: 20px;">В этой категории пока нет товаров.</p>`;
+        }
+
+        container.innerHTML = html;
+    } catch (error) {
+        console.error(error);
+        container.innerHTML = '<p style="color: red; text-align: center;">Ошибка загрузки товаров.</p>';
+    }
 }
 
-displayCategoryProducts();
-
-updateCartCount();
+document.addEventListener('DOMContentLoaded', () => {
+    displayCategoryProducts();
+    updateCartCount();
+});

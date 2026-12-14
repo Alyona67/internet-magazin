@@ -1,79 +1,64 @@
-function getCategories() {
-    const categories = [...new Set(products.map(p => p.categories))];
-    return categories;
-}
-
-function getCategoryImage(category) {
-    const categoryProducts = products.filter(p => p.categories === category);
-    const sortedProducts = [...categoryProducts].sort((a, b) => a.id - b.id);
-    return sortedProducts[0].image;
-}
-
-function getCategoryCount(category) {
-    return products.filter(p => p.categories === category).length;
-}
-
-function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+async function updateCartCount() {
     const cartCountElement = document.getElementById('cart-count');
-    
-    if (cartCountElement) {
+    if (!cartCountElement) return;
+
+    if (!localStorage.getItem('token')) {
+        cartCountElement.classList.remove('active');
+        return;
+    }
+
+    try {
+        const cart = await window.API.getCart();
+        const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+        
         if (totalItems > 0) {
-            
-            const displayText = totalItems > 99 ? '99+' : totalItems;
-            cartCountElement.textContent = displayText;
+            cartCountElement.textContent = totalItems > 99 ? '99+' : totalItems;
             cartCountElement.classList.add('active');
-            cartCountElement.classList.add('bump');
-            setTimeout(() => {
-                cartCountElement.classList.remove('bump');
-            }, 200);
         } else {
             cartCountElement.classList.remove('active');
         }
+    } catch (error) {
+        console.error("Ошибка при загрузке корзины:", error);
     }
 }
 
-const categoryDisplayNames = {
-    'AUDIO': 'Audio',
-    'COMPUTERS': 'Computers',
-    'WEARABLES': 'Wearables',
-    'PHOTOGRAPHY': 'Photography',
-    'TABLETS': 'Tablets'
-};
-
-function displayCategories() {
+async function displayCategories() {
     const categoryCard = document.getElementById('categories-cards');
-    const categories = getCategories();
+    if (!categoryCard) return;
 
-    let html = '';
+    try {
+        categoryCard.innerHTML = '<p style="text-align:center; grid-column: 1/-1; padding: 20px;">Загрузка категорий...</p>';
 
-    categories.forEach(category => {
-        const categoryImage = getCategoryImage(category);
-        const productCount = getCategoryCount(category);
-        const categoryName = categoryDisplayNames[category] || category;
+        const categories = await window.API.getCategories();
 
-        html += `
-            <div class = "category-card" onclick = "goToCategory('${category}')">
-                <div class = "category-image">
-                    <img src = "${categoryImage}" alt = "${categoryName}" class = "category-img">
+        let html = '';
+        categories.forEach(category => {
+            html += `
+                <div class = "category-card" onclick = "goToCategory('${category.slug}')">
+                    <div class = "category-image">
+                        <img src = "${category.image}" alt = "${category.name}" class = "category-img">
+                    </div>
+
+                    <div class = "category-card-info">
+                        <h3>${category.name}</h3>
+                        <p>${category.productCount} product${category.productCount !== 1 ? 's' : ''}</p>
+                    </div>
                 </div>
+            `;
+        });
 
-                <div class = "category-card-info">
-                    <h3>${categoryName}</h3>
-                    <p>${productCount} product${productCount !== 1 ? 's' : ''}</p>
-                </div>
-            </div>
-        `
-    })
-
-    categoryCard.innerHTML = html;
+        categoryCard.innerHTML = html;
+    } catch (error) {
+        console.error(error);
+        categoryCard.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: red;">Ошибка загрузки категорий. Сервер запущен?</p>';
+    }
 }
 
-function goToCategory(category) {
-    window.location.href = `category-products.html?category=${encodeURIComponent(category)}`;
+function goToCategory(categorySlug) {
+    window.location.href = `category-products.html?category=${encodeURIComponent(categorySlug)}`;
 }
 
-updateCartCount();
-
-document.addEventListener('DOMContentLoaded', displayCategories);
+document.addEventListener('DOMContentLoaded', () => {
+    displayCategories();
+    updateCartCount();
+});
