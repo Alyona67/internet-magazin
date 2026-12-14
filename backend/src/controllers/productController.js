@@ -10,7 +10,7 @@ const prisma = new PrismaClient({ adapter });
 export const getProducts = async (req, res) => {
     try {
         const { page = 1, limit = 12, search = '', min_price = 0, max_price = 1000000, min_rating = 0, sort_by = 'createdAt', order = 'desc' } = req.query;
-        const cacheKey = `products:${page}:${limit}:${search}:${min_price}:${max_price}:${min_rating}:${sort_by}:${order}`;
+        const cacheKey = `products:${page}:${limit}:${search}:${min_price}:${max_price}:${min_rating}:${sort_by}:${order}:${req.query.category || ''}:${req.query.on_sale || ''}`;
 
         const cachedData = await getCache(cacheKey);
         if (cachedData) {
@@ -21,6 +21,8 @@ export const getProducts = async (req, res) => {
         console.log('Данных нет в кэше, идем в БД');
         const skip = (parseInt(page) - 1) * parseInt(limit);
                 const category = req.query.category;
+        const onSale = req.query.on_sale;
+        
         const where = {
             price: { gte: parseFloat(min_price), lte: parseFloat(max_price) },
             rating: { gte: parseFloat(min_rating) },
@@ -28,6 +30,10 @@ export const getProducts = async (req, res) => {
 
         if (category) {
             where.category = { slug: category };
+        }
+
+        if (onSale === 'true') {
+            where.oldPrice = { not: null };
         }
 
         if (search) {
