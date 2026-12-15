@@ -123,6 +123,37 @@
         </div>
     </div>
 
+    <div id="notificationModal" class="admin-modal" style="display: none;">
+        <div class="admin-modal-content" style="max-width: 400px; text-align: center;">
+            <span class="admin-modal-close" id="closeNotificationModal">&times;</span>
+            <h2 id="notificationTitle" style="margin-bottom: 15px;">Уведомление</h2>
+            <p id="notificationMessage" style="color: #535353; font-family: 'Noto Sans', sans-serif; margin-bottom: 25px;">
+                Текст сообщения
+            </p>
+            <button class="clear-btn" id="notificationOkBtn" style="background-color: #2445ff; color: white; border: none; padding: 12px 25px; width: auto; margin: 0;">
+                ОК
+            </button>
+        </div>
+    </div>
+
+    <div id="confirmDeleteModal" class="admin-modal" style="display: none;">
+        <div class="admin-modal-content" style="max-width: 400px; text-align: center;">
+            <span class="admin-modal-close" id="closeConfirmModal">&times;</span>
+            <h2 style="margin-bottom: 15px;">Удалить товар?</h2>
+            <p style="color: #535353; font-family: 'Noto Sans', sans-serif; margin-bottom: 25px;">
+                Вы уверены, что хотите удалить этот товар? Это действие нельзя отменить.
+            </p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="clear-btn" id="confirmDeleteBtn" style="background-color: #ed1313; color: white; border: none; padding: 12px 25px; width: auto; margin: 0;">
+                    Удалить
+                </button>
+                <button class="clear-btn" id="cancelDeleteBtn" style="background-color: #f0f0f0; color: #101010; border: none; padding: 12px 25px; width: auto; margin: 0;">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src = "js/api.js"></script>
     <script src = "js/admin.js"></script>
 </body>

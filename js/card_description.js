@@ -72,7 +72,15 @@ async function addToCart() {
     const quantity = parseInt(document.getElementById('quantity-number').value);
 
     if (!localStorage.getItem('token')) {
-        alert('Чтобы добавить товар в корзину, пожалуйста, войдите в аккаунт.');
+        const modal = document.getElementById('loginModal');
+        if (modal) {
+            modal.style.display = 'flex';
+            document.getElementById('closeLoginModal').onclick = () => modal.style.display = 'none';
+            document.getElementById('cancelLoginBtn').onclick = () => modal.style.display = 'none';
+            document.getElementById('goToLoginBtn').onclick = () => window.location.href = 'login.html';
+        } else {
+            alert('Чтобы добавить товар в корзину, пожалуйста, войдите в аккаунт.');
+        }
         return;
     }
 

@@ -71,6 +71,19 @@ async function loadCategories() {
     }
 }
 
+function showNotification(title, message) {
+    const modal = document.getElementById('notificationModal');
+    if (!modal) return;
+    
+    document.getElementById('notificationTitle').textContent = title;
+    document.getElementById('notificationMessage').textContent = message;
+    modal.style.display = 'flex';
+    
+    const closeModal = () => modal.style.display = 'none';
+    document.getElementById('closeNotificationModal').onclick = closeModal;
+    document.getElementById('notificationOkBtn').onclick = closeModal;
+}
+
 document.getElementById('addProductBtn').addEventListener('click', () => {
     document.getElementById('modalTitle').textContent = 'Add item';
     document.getElementById('productForm').reset();
@@ -105,19 +118,19 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
                 method: 'PATCH',
                 body: JSON.stringify(data)
             });
-            alert('Товар обновлен');
+            showNotification('Успех', 'Товар успешно обновлен!');
         } else {
             await window.API.request('/products', {
                 method: 'POST',
                 body: JSON.stringify(data)
             });
-            alert('Товар создан');
+            showNotification('Успех', 'Товар успешно создан!');
         }
 
         document.getElementById('productModal').style.display = 'none';
         loadProducts(); 
     } catch (error) {
-        alert('Ошибка: ' + error.message);
+        showNotification('Ошибка', error.message);
     }
 });
 
@@ -142,21 +155,40 @@ async function editProduct(id) {
 
         document.getElementById('productModal').style.display = 'flex';
     } catch (error) {
-        alert('Ошибка при загрузке товара: ' + error.message);
+        showNotification('Ошибка', 'Не удалось загрузить товар: ' + error.message);
     }
 }
 
-async function deleteProduct(id) {
-    if (!confirm('Вы уверены, что хотите удалить товар?')) return;
+function deleteProduct(id) {
+    const modal = document.getElementById('confirmDeleteModal');
+    if (!modal) {
+        if (!confirm('Вы уверены, что хотите удалить товар?')) return;
+        performDelete(id);
+        return;
+    }
 
+    modal.style.display = 'flex';
+
+    const closeModal = () => modal.style.display = 'none';
+
+    document.getElementById('closeConfirmModal').onclick = closeModal;
+    document.getElementById('cancelDeleteBtn').onclick = closeModal;
+
+    document.getElementById('confirmDeleteBtn').onclick = async () => {
+        closeModal();
+        await performDelete(id);
+    };
+}
+
+async function performDelete(id) {
     try {
         await window.API.request(`/products/${id}`, {
             method: 'DELETE'
         });
-        alert('Товар удален');
+        showNotification('Успех', 'Товар успешно удален!');
         loadProducts();
     } catch (error) {
-        alert('Ошибка: ' + error.message);
+        showNotification('Ошибка', error.message);
     }
 }
 
