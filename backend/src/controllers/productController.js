@@ -1,16 +1,7 @@
-import pkg from '@prisma/client';
-const { PrismaClient } = pkg;
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { prisma } from '../config/prisma.js';
 import 'dotenv/config';
 import { getCache, setCache, flushCache } from '../config/cache.js'; 
 
-const adapter = new PrismaMariaDb({
-    connectionString: process.env.DATABASE_URL,
-    ssl: {
-        rejectUnauthorized: false
-    }
-});
-const prisma = new PrismaClient({ adapter });
 
 export const getProducts = async (req, res) => {
     try {
