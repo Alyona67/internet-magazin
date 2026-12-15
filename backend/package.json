@@ -21,7 +21,9 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mariadb": "^3.5.5",
-    "memcached": "^2.2.2"
+    "memcached": "^2.2.2",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "prisma": "^7.10.1"
