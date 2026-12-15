@@ -3,7 +3,12 @@ const { PrismaClient } = pkg;
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import 'dotenv/config';
 
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL);
+const adapter = new PrismaMariaDb({
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
+});
 const prisma = new PrismaClient({ adapter });
 
 export const getCategories = async (req, res) => {
