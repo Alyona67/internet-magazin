@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api';
+const API_URL = 'https://internet-magazin-v1pi.onrender.com/api';
 
 function getToken() {
     return localStorage.getItem('token');
@@ -110,7 +110,6 @@ async function updateGlobalCartCount() {
     }
 }
 
-// Скрываем ссылку Admin для обычных пользователей
 function updateAdminLink() {
     const adminLink = document.querySelector('a[href="admin.html"]');
     if (!adminLink) return;
