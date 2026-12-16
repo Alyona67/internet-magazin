@@ -2,13 +2,13 @@
 Группа: ПИ-231
 
 # TechStore - Интернет-магазин электроники
-Полноценный Fullstack-проект интернет-магазина. Бэкенд написан на Node.js (Express), база данных — MySQL (через Prisma ORM), кэширование — Memcached. Всё упаковано в Docker.
+Полноценный Fullstack-проект интернет-магазина. Бэкенд написан на Node.js (Express), база данных — MySQL (через Prisma ORM), кэширование — Memcached. Всё упаковано в Docker. Медиафайлы хранятся в Cloudinary.
 
 ## Рабочий деплой
 - **Фронтенд:** https://internet-magazin-1.onrender.com/main.html
 - **Бэкенд (API):** https://internet-magazin-v1pi.onrender.com/api
 - **Swagger (документация):** https://internet-magazin-v1pi.onrender.com/api-docs
-
+- **Медиа (Cloudinary):** https://res.cloudinary.com/eirjpsxs/
 
 ## Локальный запуск бэкенда
 Для запуска проекта понадобятся установленные Docker и Docker Compose.
@@ -40,5 +40,4 @@
 - `MEMCACHED_SERVERS` — адрес сервера Memcached (например, `memcached:11211`).
 
 ## Стек технологий
-Backend: Node.js, Express.js. База данных: MySQL 8.0, Prisma ORM. Кэширование: Memcached. Авторизация: JWT, bcryptjs. Инфраструктура: Docker, Docker Compose. Frontend: HTML, CSS, JavaScript (ES6+).
-
+Backend: Node.js, Express.js. База данных: MySQL 8.0, Prisma ORM. Кэширование: Memcached. Авторизация: JWT, bcryptjs. Инфраструктура: Docker, Docker Compose. Frontend: HTML, CSS, JavaScript (ES6+). Медиа: Cloudinary.
